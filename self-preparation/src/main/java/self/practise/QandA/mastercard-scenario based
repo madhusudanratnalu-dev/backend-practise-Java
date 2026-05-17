@@ -1,0 +1,379 @@
+In which scenario we should throw error and handle error ?
+Throw exception when: Application cannot continue normally or business rule is violated.
+
+| Scenario                    | Example              |
+| --------------------------- | -------------------- |
+| Invalid input               | age < 0              |
+| Resource not found          | User not present     |
+| Business validation failure | Insufficient balance |
+| External service failure    | DB/API unavailable   |
+| Security issue              | Unauthorized access  |
+
+Why throw exception?
+Because: caller must know operation failed instead of continuing with invalid state.
+
+When Should We HANDLE Exception?
+✅ Handle exception when:
+You can:
+recover
+retry
+fallback
+transform response
+log properly
+
+| Scenario             | Handling Strategy    |
+| -------------------- | -------------------- |
+| DB temporarily down  | Retry                |
+| File missing         | Default file         |
+| External API timeout | Fallback             |
+| Validation error     | Return 400           |
+| Exception logging    | Centralized handling |
+
+@RestControllerAdvice for centralized exception handling.
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<String> handle(
+            UserNotFoundException ex) {
+
+        return ResponseEntity
+                .status(404)
+                .body(ex.getMessage());
+    }
+}
+
+We should throw exceptions when the application cannot continue normally or business rules are violated. We should handle exceptions only where recovery, retry, fallback, logging, or proper response transformation is possible. If recovery is not possible, exceptions should be propagated to higher layers for centralized handling
+______________________________________________________________________________________________
+Why should we add url details in property file and not in java files?
+This is mainly done for:
+flexibility
+maintainability
+environment management
+security
+deployment convenience
+
+Issues with Hardcoding
+| Problem              | Explanation                   |
+| -------------------- | ----------------------------- |
+| Rebuild required     | Code change + redeploy needed |
+| Environment issue    | Dev/QA/Prod URLs differ       |
+| Poor maintainability | Difficult to manage           |
+| Security risk        | Sensitive details exposed     |
+| Not scalable         | Large systems become messy    |
+
+
+______________________________________________________________________________________________
+what document type we are using in mongodb
+MongoDB uses: BSON documents (Binary JSON)
+MongoDB internally stores data in: binary encoded JSON format
+
+Why BSON Instead of JSON?
+BSON is optimized for:
+faster traversal
+efficient storage
+additional data types
+______________________________________________________________________________________________
+while threadpool selection what all hardware scenarios should be considered for optimal value ?
+Wrong thread pool size can cause:
+CPU starvation
+excessive context switching
+memory issues
+latency spikes
+low throughput
+
+While selecting thread pool size, we consider CPU core count, I/O wait time, memory availability, context-switching overhead, workload type (CPU-bound or I/O-bound), network latency, disk speed, and GC impact. CPU-intensive tasks require smaller pools near core count, while I/O-heavy applications can use larger pools because threads spend more time waitin
+______________________________________________________________________________________________
+Retry vs Throw
+| Situation             | Action         |
+| --------------------- | -------------- |
+| Temporary failure     | Retry          |
+| Permanent failure     | Throw          |
+| Invalid business data | Throw          |
+| Network glitch        | Retry/Fallback |
+______________________________________________________________________________________________
+Please write code to demonstrate polymorphism and explain your approach. in java
+
+class Animal {
+void sound() {
+    System.out.println("Animal makes sound");
+}
+}
+class Dog extends Animal {
+@Override
+void sound() {
+    System.out.println("Dog barks");
+}
+}
+class Cat extends Animal {
+@Override
+void sound() {
+    System.out.println("Cat meows");
+}
+}
+public class PolymorphismDemo {
+public static void main(String[] args) {
+
+    Animal a1 = new Dog();
+    Animal a2 = new Cat();
+
+    a1.sound();
+    a2.sound();
+}
+}
+In this example, I used runtime polymorphism through method overriding. The parent class reference holds child class objects, and method resolution happens at runtime based on the actual object type. This helps achieve loose coupling and extensibility.
+______________________________________________________________________________________________
+How to implement Oauth 2 in your project
+In our project, we implemented OAuth 2.0 mainly for secure authentication and authorization between client applications and microservices. We used Spring Security with JWT-based OAuth2 flow
+
+Why OAuth2 Needed?
+OAuth2 helps:
+secure APIs
+centralized authentication
+token-based authorization
+SSO support
+third-party login integration
+
+flow :
+Client
+   ↓
+Authorization Server (Generates token)
+   ↓
+Access Token (JWT)
+   ↓
+API Gateway / Resource Server (validate token)
+   ↓
+Microservices
+
+implementation:
+1. Add dependency  spring-boot-starter-security, spring-boot-starter-oauth2-resource-server, spring-boot-starter-oauth2-client
+
+2. Configure Resource Server
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://auth.company.com
+
+3.Configure Security
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
+        http
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/public/**").permitAll()
+                .anyRequest().authenticated()
+            )
+            .oauth2ResourceServer(oauth ->
+                oauth.jwt());
+
+        return http.build();
+    }
+}
+
+
+______________________________________________________________________________________________
+Difference Between Authentication and Authorization in Security
+Authentication means: Verifying WHO the user is It validates user identity.
+Example Username + Password, OTP, Fingerprint, JWT validation
+
+Authorization means: Checking WHAT the user can access It determines permissions/roles.
+Example ADMIN can delete user, USER can only view profile
+______________________________________________________________________________________________
+How to connect AWS Lambda and S3 bucket
+We can connect AWS Lambda with an S3 bucket using S3 event notifications. Whenever a file is uploaded, deleted, or modified in the S3 bucket, it automatically triggers the Lambda function
+
+User uploads file to S3
+        ↓
+S3 Event Trigger
+        ↓
+Lambda Function Executes
+        ↓
+Process File / Store Metadata / Send Notification
+
+How Lambda gets triggered from S3?
+👉 Using S3 event notifications configured as Lambda triggers
+
+What Happens Internally?
+Step 1  File uploaded to S3
+Step 2 S3 generates: event notification
+Step 3 AWS invokes Lambda automatically
+Step 4 Lambda receives event JSON containing:
+bucket name
+file name
+timestamp
+event type
+
+IAM Lambda must have permission to:  access S3 bucket
+
+
+In our implementation, S3 bucket uploads trigger a Lambda function automatically. The Lambda reads the trade CSV file, validates records, processes each trade,
+and then either stores the data in a database or publishes events to downstream systems like Kafka for further settlement and reconciliation processing
+______________________________________________________________________________________________
+what Mtls and TLS
+TLS : Transport Layer Security
+
+
+TLS is a security protocol used to:
+encrypt communication
+ensure secure data transfer
+prevent data theft/man-in-the-middle attacks
+
+Where TLS Used?
+Whenever you see:
+https://  TLS is being used.
+Examples:
+banking apps
+payment systems
+REST APIs
+microservice
+
+Client
+   ↓
+TLS Handshake
+   ↓
+Secure Connection Established
+   ↓
+Encrypted Communication
+
+How TLS works?
+Step 1 — Client Hello
+Client sends: supported TLS version, cipher suites
+
+Step 2 — Server Hello
+Server responds with: certificate, public key
+
+Step 3 — Certificate Validation
+Client validates: server certificate, using trusted CA.
+
+Step 4 — Session Key Exchange Client and server generate: shared symmetric key
+
+Step 5 — Secure Communication All communication becomes: encrypted
+Example
+Browser connecting to: https://bank.com uses TLS.
+
+mTLS : Mutual TLS
+In normal TLS: only server is authenticated
+In mTLS: both client and server authenticate each other
+
+mTLS Flow  Client Certificate ↔ Server Certificate  Both verify identity.
+Used to secure and communicate between services, ex:Trading Service → Payment Service
+
+How mTLS Implemented?
+Usually using: certificates, trust stores, key stores
+
+______________________________________________________________________________________________
+Explain Rest API principles
+
+There are mainly 6 REST principles.
+1. Client-Server Architecture
+Client and server should be: independent
+2. Statelessness
+Each request must contain: all required information Server should not store client session state.
+3.Resource-Based Architecture
+Everything in REST is treated as: resource
+4.Uniform Interface
+REST APIs should follow: standard conventions
+5.Cacheability
+Responses should define: whether response can be cached
+6.Layered System
+Client should not know: whether directly connected to server
+______________________________________________________________________________________________
+REST Best Practices
+1. Use Proper HTTP Status Codes
+2. Use Proper HTTP Methods
+3. Use Meaningful Resource Names, Use Nouns in URL   /orders ,  /users
+4. Version APIs
+5.Implement Proper Exception Handling
+6.Keep APIs Stateless
+7.Use JSON for Request and Response
+8.Secure APIs Using HTTPS/OAuth2/JWT
+9.Use Pagination for Large Data
+10. Implement Filtering and Sorting
+11. Maintain Idempotency
+12. Enable Caching
+13. ENable swagger api
+14.Implement Logging and Monitoring
+15.Apply Rate Limiting
+16.Maintain Consistent Response Structure
+17.Validate Request Data
+18.Use API Gateway in Microservices
+19.Use Correlation/Trace IDs
+20.Handle Timeouts and Retries Properly
+______________________________________________________________________________________________
+why multiple partitions, what are the advantages in KAFKA
+Partitions are used in Kafka to distribute data across multiple brokers and enable parallel processing. Multiple partitions improve scalability, throughput, fault tolerance, and consumer parallelism.
+
+A Kafka topic is divided into: multiple partitions
+Each partition stores: ordered sequence of messages
+
+Why Multiple Partitions Needed?
+1. Parallel Processing
+Most important reason. Multiple consumers can read: different partitions simultaneously
+2. Scalability
+Partitions allow Kafka to: scale horizontally
+3. Load Distribution
+Traffic gets distributed: across brokers avoiding bottlenecks.
+4. Fault Tolerance
+Partitions can have: replicas, If one broker fails: replica becomes leader
+5. Increased Throughput
+More partitions more read/write parallelism
+
+
+______________________________________________________________________________________________
+how to handle transaction in boot and what are the prapogation /isolation are there
+CrudRepository provides basic CRUD operations, while JpaRepository extends CrudRepository and provides additional JPA-specific functionalities like pagination, batch operations, and flushing
+
+Hierarchy
+CrudRepository
+      ↑
+PagingAndSortingRepository
+      ↑
+JpaRepository
+
+CRUD REPO METHODS
+save()
+findById()
+findAll()
+deleteById()
+
+JpaRepository Additional Features:
+| Feature          |
+| ---------------- |
+| Pagination       |
+| Sorting          |
+| Batch operations |
+| flush()          |
+| saveAndFlush()   |
+
+findAll(Pageable pageable)
+flush()
+saveAndFlush()
+deleteAllInBatch()
+
+flush() Meaning forces pending changes to sync immediately with DB.
+saveAndFlush(entity)  saves entity, immediately updates DB
+
+When to Use JpaRepository?
+Use when:
+enterprise application
+pagination needed
+sorting needed
+batch processing needed
+______________________________________________________________________________________________
+how to handle exception in spring boot
+In Spring Boot, exceptions are commonly handled using @RestControllerAdvice and @ExceptionHandler to provide centralized exception handling and consistent error responses across the application
+
+______________________________________________________________________________________________
+
+______________________________________________________________________________________________
+
+______________________________________________________________________________________________
+
+______________________________________________________________________________________________

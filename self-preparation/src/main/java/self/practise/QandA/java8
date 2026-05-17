@@ -1,0 +1,155 @@
+1.What is FunctionInterface ?
+* functional interface is having only one abstract method in a class but it can contains multiple static and default method, from java9 private method too.
+* @FunctionalInterface in Java is used to ensure an interface has exactly ONE abstract method.
+* Used for Lambda expression & streaming API.
+
+Why it is used
+To enforce at compile time that interface remains a Single Abstract Method (SAM)
+Prevent accidental addition of multiple abstract methods
+__________________________________________________________________________________________________________________
+2. What are inbuilt functional interface ?
+Function, Consumer, Predicate, Supplier,  BiConsumer, BiPredicate, BiFunction
+
+| Interface             | Meaning                          |
+| --------------------- | -------------------------------- |
+| `BiConsumer<T, U>`    | takes 2 inputs, no return        |
+| `BiFunction<T, U, R>` | takes 2 inputs, returns 1 output |
+| `BiPredicate<T, U>`   | takes 2 inputs, returns boolean  |
+
+_____________________________________________________________________________________________
+2. Explain Function, Consumer, Predicate, Supplier
+Function:
+Function<T, R>
+Represents a function that takes input and returns output
+Function<Integer, Integer> f = x -> x * 2;
+System.out.println(f.apply(5));
+
+Consumer:
+Consumer<T> - Takes input but returns nothing (void)
+Why it is used  -  Side effects (logging, printing, DB updates)
+Consumer<String> c = x -> System.out.println(x);
+c.accept("Hello");
+
+Predicate:
+Predicate<T> - Takes input and returns boolean
+Why it is used  -  Filtering conditions
+Predicate<Integer> p = x -> x > 10;
+System.out.println(p.test(15)); // true
+
+Supplier:
+Supplier<T> - Takes no input, returns a value
+Why it is used  -  Lazy value generation and Object creation on demand
+Supplier<String> s = () -> "Hello";
+System.out.println(s.get());
+
+_____________________________________________________________________________________________
+3. Default & static Methods in interface
+Default Method
+👉A default method is a method inside an interface with a default body.
+Interface A {
+default void show(){
+Sopln("default method");
+}}
+👉Why it is needed
+Backward compatibility - Allows adding new methods to interfaces without breaking existing implementations
+API Evolution (The Collection Framework): A major motivation was updating the Java Collection Framework to support lambda expressions and streams. For instance, adding forEach to the Iterable interface as a default method meant all collections (like ArrayList) gained this feature automatically.
+Reducing Boilerplate: They provide a "standard" implementation that most classes would use anyway, making it easier to implement an interface because you only need to override the methods that require custom behavior.
+Support for Functional Interfaces: By using default methods, an interface can provide multiple helper methods (like andThen in the Function interface) while still technically having only one "abstract" method, allowing it to be used as a target for lambda expressions.
+
+👉Problem without it
+Any change in interface → breaks all implementing classes
+Huge issue in large frameworks (Collections API, etc.)
+
+Static Method
+A static method in interface belongs to the interface itself, not to objects.
+👉Why it is needed
+Provide utility/helper methods related to the interface
+Cannot be inherited
+Must be called using interface name
+
+👉 Why introduced in Java 8
+To support lambda & stream APIs evolution
+
+👉 Why Use Static Methods in Interfaces?
+It allows you to keep methods that perform general operations related to the interface in one place.
+For example, instead of having a Collections utility class for the Collection interface, those methods
+can now reside directly in the interface itself.
+-> Static Factory Methods: Interfaces can now provide their own factory methods to create instances of implementing classes (e.g., Stream.of(...)), which simplifies object creation for users.
+->Efficiency: Because static methods are called on the interface name (e.g., InterfaceName.method()), they do not require an object instance to be created, which saves memory and processing time.
+->Security from Overriding: Unlike default methods, static methods cannot be overridden by implementing classes. This ensures that the specific logic defined in the interface remains consistent and unchanged across all implementations.
+
+
+_________________________________________________________________________________________________________________________________________________________________
+❓What is Exception Handling?
+✅
+
+____________________________________________________________________________________________
+
+❓
+✅
+
+____________________________________________________________________________________________
+
+❓
+✅
+
+____________________________________________________________________________________________
+
+❓
+✅
+____________________________________________________________________________________________
+
+❓
+✅
+____________________________________________________________________________________________
+
+❓
+✅
+____________________________________________________________________________________________
+
+❓
+✅
+____________________________________________________________________________________________
+
+❓
+✅
+____________________________________________________________________________________________
+
+❓
+✅
+____________________________________________________________________________________________
+
+❓
+✅
+____________________________________________________________________________________________
+
+❓
+✅
+____________________________________________________________________________________________
+
+❓
+✅
+____________________________________________________________________________________________
+
+❓
+✅
+____________________________________________________________________________________________
+
+❓
+✅
+____________________________________________________________________________________________
+
+❓
+✅
+____________________________________________________________________________________________
+
+❓
+✅
+____________________________________________________________________________________________
+
+
+
+
+
+
+

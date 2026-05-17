@@ -1,0 +1,105 @@
+❓Why is String immutable?
+..............................................................................
+An immutable object is one whose state cannot be changed after creation. Any operation that appears to modify
+it results in a new object, leaving the original unchanged. This ensures thread safety and predictable behavior
+Why java made string as immutable ?
+Security(DB,URL), string pool optimization and thread safey, Used heavily as Map keys
+
+______________________________________________________________________________________________
+❓ what is String constant pool ?
+The String Constant Pool (SCP) is a special area in the heap that stores unique string literals to avoid duplicate objects.
+
+Why it exists?
+Memory optimization (reuse same literal)
+Performance (fewer allocations, faster comparisons)
+Supports immutability guarantees
+
+Life Cycle ->
+Case 1. Using literals
+String s1 = "abc";
+String s2 = "abc";
+JVM checks is "abc" exist in SCP (If exist reuses it) else create and store
+
+Case 2. Using new
+String s1 = new String("abc");
+JVM checks is "abc" exist in SCP, even though it will exist it will create a new memory in heap with "abc"
+
+______________________________________________________________________________________________
+❓Explain how many objects are created in:
+String s1 = "abc";
+String s = new String("abc").intern();
+
+👉 will point to:  SCP object, NOT heap object
+✔ If "abc" not in SCP → 2 objects (1 SCP + 1 heap)
+✔ If already present → 1 new object (heap only)
+✔ Variable s always points to SCP object
+Heap object is created but not used after intern()
+intern() does NOT delete heap object
+______________________________________________________________________________________________
+❓what intern() do ?
+👉 intern() optimizes memory, Ensures single copy in SCP
+______________________________________________________________________________________________
+❓What is difference between String, StringBuilder and StringBuffer and why it was introduced
+String:
+immutable sequence of character stored in heap with special optimization via string constant pool
+not thread-safe
+slow
+Created on SCP/HEAP memory.
+Introduces in 1.0
+
+
+StringBuilder:
+Used to store Mutable sequence of characters
+not thread-safe
+Faster then string (Because it avoids creating new objects repeatedly)
+Created on HEAP memory.
+Introduces in 1.5
+
+
+StringBuffer:
+Used to store Mutable sequence of characters
+thread-safe
+Medium
+Created on HEAP memory.
+Introduces in 1.0
+______________________________________________________________________________________________
+❓Difference between == and .equals()
+==  Checks if both points same memory location
+Works for both primitive and objects
+Can't be changed or overriden
+Faster
+
+.equals
+Checks if the data inside the objects is the same
+works only for objects.
+can be changed in our custom classes
+slower as it compares every charcter
+
+Always use .equals() when comparing the content of objects like Strings or Lists.
+Use == when comparing primitive data types (like int, double, boolean) or when you specifically
+need to know if two references point to the exact same instance (identity).
+______________________________________________________________________________________________
+❓Why String is final?
+👉 Prevent modification → ensures immutability
+
+❓How to create immutable class?
+👉final class + final fields + no setters + defensive copy
+
+❓ Why String is used as HashMap key?
+👉Immutable → hashCode doesn’t change
+
+❓15. Can we store String in SCP using new?
+👉No, unless .intern() is used
+
+❓What happens internally in concatenation?
+👉 Uses StringBuilder at runtime
+
+❓Difference: concat() vs +
+👉 + → compile/runtime optimized
+   concat() → method call, no null handling
+
+❓Why StringBuilder is faster?
+👉 No synchronization + mutable
+
+❓19. Can String be thread-safe?
+👉 Yes (immutable → inherently thread-safe)

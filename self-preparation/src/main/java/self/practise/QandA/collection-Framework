@@ -1,0 +1,179 @@
+1.Insertion order and doesn't allow duplicates -> which collection will you prefer???
+✅LinkedHashSet
+why? -> It maintains insertion order & it does not contains duplicates
+Internally = HashMap + doubly linked list
+Slightly slower than HashSet, but ordered
+
+-------------------------------------------------------------------------------------------------
+❓What is Collection Framework?
+✅Java Collection Framework is a unified architecture of interfaces and classes used to store, manage, and manipulate groups
+of objects dynamically. It provides reusable data structures such as List, Set, Queue, and Map along with optimized algorithms
+for searching, sorting, and concurrent processing
+
+Why we use :
+If we use Array instead of collection there are lots of drawbacks to get rid of those drawback we are using collection F/W
+Drawback of using Array:
+1. array have fixed sized
+2. We can store only homogeneous data
+3. No underlying Data structure support
+4. No in build method supports
+5. Searching and sorting support
+____________________________________________________________________________________________
+❓collection hierarchy ?
+✅                                      Iterable
+                                           |
+                                      Collection
+               ____________________________|____________________________
+              |                            |                           |
+             List                         Set                        Queue
+              |                            |                           |
+       -------------------        -------------------          -------------------
+       |        |       |         |                 |          |                 |
+     ArrayList Linked  Vector   HashSet          SortedSet   PriorityQueue     Deque
+                 List    |        |                  |                              |
+                        Stack     |              NavigableSet                    ArrayDeque
+                                  |                  |
+                            LinkedHashSet         TreeSet
+
+
+
+                  Map (Separate Hierarchy)
+                   |
+     -------------------------------
+     |             |                |
+     HashMap     Hashtable       SortedMap
+        |                              |
+     LinkedHashMap                NavigableMap
+                                       |
+                                    TreeMap
+
+
+
+____________________________________________________________________________________________
+
+❓Hierarchy of Concurrent Collections
+✅ java.util.concurrent package
+                        Iterable
+                           |
+                       Collection
+                           |
+     ------------------------------------------------
+     |                     |                        |
+     List                 Set                    Queue
+      |                    |                        |
+     CopyOnWriteArrayList  CopyOnWriteArraySet   BlockingQueue
+                                                    |
+                                         ------------------------
+                                         |                      |
+                                    ArrayBlockingQueue    LinkedBlockingQueue
+
+     Queue
+       |
+     ConcurrentLinkedQueue
+
+
+     Map (Separate Hierarchy)
+        |
+     ConcurrentMap
+        |
+     ConcurrentHashMap
+
+
+ Concurrent Collections
+     -------------------------
+     ConcurrentHashMap
+     CopyOnWriteArrayList
+     CopyOnWriteArraySet
+     BlockingQueue
+     ConcurrentLinkedQueue
+_______________________________________________________________________________________________________________________________________________________________________
+❓Explain List interface ?
+✅ List is a child interface of collection.List is an ordered collection interface in Java that allows duplicates and supports index-based access. Common implementations
+ are ArrayList, LinkedList, Vector, and Stack. ArrayList uses a dynamic array and is optimized for reads, while LinkedList uses a doubly linked list and is optimized for
+ insertions and deletions.
+
+-> It stores element in Ordered.
+-> Stores duplicate value
+-> Index-based data
+-> Null values allowed
+
+Common Method - add(), get(), remove(), set(), contains()
+_______________________________________________________________________________________________________________________________________________________________________
+❓List interface internal data structure
+✅Common Implementations
+       Class	      Internal DS
+       ArrayList	  Dynamic Array
+       LinkedList	  Doubly Linked List
+       Vector	      Synchronized Dynamic Array
+       Stack	      LIFO stack
+_______________________________________________________________________________________________________________________________________________________________________
+❓When to use list interface ?
+✅ If my business logic required ORDERED COLLECTION (to preserve insertion order)
+✅Duplicate Entries: The data model allows or requires multiple occurrences of the same element (e.g., a list of transaction IDs where a retry might create a duplicate).
+✅Positional Access: You need to retrieve, update, or remove elements based on their numerical index (e.g., list.get(5))
+   Null allowed: Allows any number of null elements
+
+Note:
+List.of() (Java 9+): Allows zero nulls. Attempting to add a null or create a list with a null will throw a NullPointerException.
+Arrays.asList(): Allows any number of nulls, but remember the list is fixed-size.
+CopyOnWriteArrayList: Allows any number of nulls
+
+Example
+............
+Batch Processing: When using Spring Batch, you often use a List to hold a "chunk" of items fetched from the database before processing them in sequence.
+Kafka Consumers: When consuming messages in batches, the records are typically returned as a List<ConsumerRecord>, preserving the offset order which is critical for financial transaction integrity.
+Data Transformation: In Apache Spark or local Java processing, you use a List to collect results from a stream when the order of the processed data must be handed off to a downstream REST API
+_______________________________________________________________________________________________________________________________________________________________________
+❓Explain ArrayList with internals?
+✅ ArrayList is a resizable-array implementation of the List interface. It implements all optional list operations and permits homo as well as hetrogenous element, including null.
+
+Internals
+✅Internally, ArrayList is backed by an Object array (Object[] elementData). When you add an item, it is simply placed into the next available index in this array.
+✅In modern Java, an ArrayList initialized with the default constructor starts with an empty array.
+✅The first time an element is added, it expands to a default initial capacity of 10
+✅When the internal array is full and a new element is added:New Capacity Calculation: The JVM calculates a new size, typically 1.5 times the current capacity ($New = Old + (Old >> 1)$).
+✅Array Copy: A new, larger array is allocated, and the existing elements are transferred using Arrays.copyOf()
+✅Complexity: While an add() is usually $O(1)$, the resizing event is an $O(n)$ operation
+✅When you remove an element (unless it's the last one), ArrayList must maintain the sequence without "holes."
+✅It uses System.arraycopy() to shift all subsequent elements one position to the left
+✅This makes middle-of-the-list deletions an $O(n)$ operation.
+
+
+✅Fail-Fast Iterators: ArrayList uses an internal modCount variable. If the list is structurally modified (added/removed) while an iterator is active, it throws a ConcurrentModificationException.
+✅RandomAccess Marker: It implements the RandomAccess interface, signaling that it supports fast $O(1)$ retrieval. In your data pipelines, this means a standard for loop is slightly more efficient than an Iterator for ArrayList.
+✅Memory Overhead: Because it grows by 50% each time, there is often "unused" space. You can use the trimToSize() method to minimize storage if the list is no longer growing
+✅Performance Comparison: Unlike LinkedList, ArrayList is much more CPU cache-friendly because its elements are stored in contiguous memory locations, reducing cache misses during iteration.
+
+_______________________________________________________________________________________________________________________________________________________________________
+❓Explain LinkedList?
+✅
+_______________________________________________________________________________________________________________________________________________________________________
+❓ Explain Vector?
+✅
+_______________________________________________________________________________________________________________________________________________________________________
+❓Explain Stack?
+✅
+_______________________________________________________________________________________________________________________________________________________________________
+❓
+✅
+_______________________________________________________________________________________________________________________________________________________________________
+
+❓
+✅
+_______________________________________________________________________________________________________________________________________________________________________
+
+❓
+✅
+_______________________________________________________________________________________________________________________________________________________________________
+
+❓
+✅
+_______________________________________________________________________________________________________________________________________________________________________
+
+❓
+✅
+_______________________________________________________________________________________________________________________________________________________________________
+
+❓
+✅
+_______________________________________________________________________________________________________________________________________________________________________

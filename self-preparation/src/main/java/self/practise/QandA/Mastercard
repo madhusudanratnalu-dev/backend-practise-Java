@@ -1,0 +1,704 @@
+Working of Hashmap and concurrent hashmap
+HashMap:
+ Stores key-value pairs with fast retrieval based on the key\
+Uses an array of buckets; each bucket is a linked list or tree (since Java 8).
+The key’s hashCode() determines the bucket index.
+On collision (same bucket for different keys), entries are stored in a list/tree at that bucket.
+Not thread-safe: Multiple threads modifying a HashMap can cause data inconsistency or infinite loops.
+
+Use case: Suitable for single-threaded or read-only scenarios.
+
+
+concurrent hashmap
+Purpose: Thread-safe version of HashMap for concurrent access.
+Working:
+Internally divides the map into segments (Java 7) or uses finer-grained locking (Java 8+).
+Multiple threads can read and write without locking the entire map.
+Uses lock striping or synchronized blocks on small portions, allowing high concurrency.
+No null keys or values allowed.
+Use case: Suitable for multi-threaded environments where concurrent read/write is needed.
+Feature	         HashMap	ConcurrentHashMap
+Thread Safety	   No       	    Yes
+Null Keys/Values   Allowed	        Not Allowed
+Performance        Poor 	        High
+Use Case	    Single-threaded	    Multi-threaded
+...........................................................................................
+CompletableFuture and ForkJoin
+CompletableFuture:
+  Asynchronous programming; represents a future result of an operation that can be completed later, allowing non-blocking, event-driven code.
+
+- **How it works:**
+  - You can start a task asynchronously (e.g., with `supplyAsync()` or `runAsync()`).
+  - You can chain actions to run after completion (`thenApply`, `thenAccept`, `thenCompose`, etc.).
+  - Supports combining multiple futures, handling exceptions, and more.
+  - Uses a thread pool (by default, the common ForkJoinPool) to execute tasks.
+
+- **Example:**
+  ```java
+  CompletableFuture<Integer> future = CompletableFuture.supplyAsync(() -> 5 * 5);
+  future.thenAccept(result -> System.out.println("Result: " + result));
+  ```
+
+- **Use case:**
+  When you want to run tasks asynchronously and react to their completion without blocking the main thread.
+
+ForkJoin (ForkJoinPool)
+  Efficient parallelism for tasks that can be broken into smaller subtasks (divide-and-conquer), especially recursive algorithms.
+
+- **How it works:**
+  - You submit a `ForkJoinTask` (like `RecursiveTask` or `RecursiveAction`) to a `ForkJoinPool`.
+  - The task splits itself into smaller subtasks (forks), which are executed in parallel.
+  - Subtasks can join (combine) their results.
+  - Uses work-stealing: idle threads "steal" tasks from busy threads to maximize CPU usage.
+
+- **Example:**
+  ```java
+  class SumTask extends RecursiveTask<Integer> {
+      int[] arr; int start, end;
+      // ... constructor ...
+      protected Integer compute() {
+          if (end - start <= 10) {
+              int sum = 0;
+              for (int i = start; i < end; i++) sum += arr[i];
+              return sum;
+          } else {
+              int mid = (start + end) / 2;
+              SumTask left = new SumTask(arr, start, mid);
+              SumTask right = new SumTask(arr, mid, end);
+              left.fork();
+              int rightResult = right.compute();
+              int leftResult = left.join();
+              return leftResult + rightResult;
+          }
+      }
+  }
+  ```
+
+- **Use case:**
+  When you have a large task that can be recursively split into smaller tasks, like parallel array processing or recursive algorithms.
+
+---
+
+### Key Differences
+
+| Feature                | CompletableFuture         | ForkJoinPool                |
+|------------------------|--------------------------|-----------------------------|
+| Main Purpose           | Async programming, chaining| Parallelism, divide-and-conquer|
+| Task Type              | Any async task           | Recursive, splittable tasks |
+| Thread Pool            | Uses ForkJoinPool by default| Custom or common ForkJoinPool|
+| Chaining/Composing     | Yes                      | No (manual composition)     |
+
+...........................................................................................
+finalize
+Purpose:
+The finalize() method is called by the garbage collector before an object is destroyed, giving it a chance to clean up resources.
+Usage:
+Override protected void finalize() in your class.
+Modern replacements are try-with-resources or implement AutoCloseable and override close()
+Note:
+Its use is discouraged in modern Java (deprecated since Java 9) because it’s unpredictable and can cause performance issues. Use try-with-resources or explicit cleanup instead
+...........................................................................................
+Executorservice
+ExecutorService is a high-level concurrency framework that manages thread execution using thread pools, improving performance, scalability, and resource utilization by reusing threads instead of creating new threads repeatedly
+Instead of manually creating threads: new Thread(), we delegate task execution to thread pool.
+
+How it works?
+Task submitted -> ThreadPool receives task ->  Available thread executes task    ->   Thread reused
+
+ExecutorService service =
+                Executors.newFixedThreadPool(3);
+
+        service.submit(() -> {
+            System.out.println(
+                Thread.currentThread().getName());
+        });
+
+        service.shutdown();
+...........................................................................................
+Eden space
+Eden Space is the area inside Young Generation heap where newly created objects are initially allocated. When Eden becomes full, Minor GC runs and surviving objects move to Survivor spaces before eventually being promoted to Old Generation.
+Heap
+ ├── Young Generation
+ │      ├── Eden
+ │      ├── Survivor S0
+ │      └── Survivor S1
+ │
+ └── Old Generation
+
+ Object created -> Stored in Eden Space   -> Minor GC occurs   -> Live objects move to Survivor -> Eventually promoted to Old Gen
+
+Why Eden Space?
+Most objects are: short-lived
+Example:  local variables , temporary objects
+
+Minor GC
+When Eden becomes full: Minor Garbage Collection runs
+
+Why GC optimized around Eden?
+Because Most objects die young This is called: Weak Generational Hypothesis
+What happens if object survives multiple GC cycles?
+👉 Promoted to: Old Generation
+
+...........................................................................................
+Threadpool
+Thread pool is a collection of pre-created reusable worker threads used to execute tasks.
+A thread pool is a group of reusable worker threads used to execute tasks efficiently. It improves performance by avoiding repeated thread creation overhead and provides better concurrency management through task queues and controlled thread lifecycle
+Why needed?
+Without thread pool: new Thread()  high memory usage, CPU overhead, slow performance
+
+Task submitted -> Task Queue -> Available worker thread picks task -> Executes task -> Returns to pool
+ExecutorService service =    Executors.newFixedThreadPool(5);   -> Creates: 5 reusable worker threads
+What if task queue full?
+👉 RejectedExecutionHandler invoked.
+
+...........................................................................................
+
+
+
+
+
+
+
+...........................................................................................
+Springboot:
+...........................................................................................
+Annotations
+Annotations provide metadata to configure Spring components automatically.
+
+| Annotation               | Purpose                     |
+| ------------------------ | --------------------------- |
+| `@SpringBootApplication` | Main Spring Boot annotation |
+| `@Component`             | Generic bean                |
+| `@Service`               | Service layer bean          |
+| `@Repository`            | DAO layer bean              |
+| `@RestController`        | REST API controller         |
+| `@Autowired`             | Dependency injection        |
+| `@Value`                 | Inject property value       |
+| `@Configuration`         | Configuration class         |
+| `@Bean`                  | Manual bean creation        |
+| `@Transactional`         | Transaction management      |
+
+
+..............................................................................
+@SpringBootApplication
+@SpringBootApplication is a convenience annotation in Spring Boot that combines @Configuration, @EnableAutoConfiguration, and @ComponentScan. It enables auto-configuration, component scanning, and Java-based configuration, allowing Spring Boot applications to start with minimal setup.
+
+Internal Working
+When application starts: SpringApplication.run()
+does:
+creates IOC container
+scans beans
+performs auto-configuration
+starts embedded server
+
+@Configuration
+Purpose
+Marks class as configuration class.
+Equivalent to XML configuration.
+
+@EnableAutoConfiguration
+Purpose
+Automatically configures Spring beans based on:
+dependencies
+classpath
+properties
+
+Example
+
+If:
+spring-boot-starter-web exists in classpath: Spring automatically configures:
+DispatcherServlet, Tomcat, Jackson, MVC setup
+
+
+@ComponentScan
+Purpose
+Scans packages for Spring beans.
+Detects annotations like: @Component, @Service, @Repository, @Controller, @RestController
+
+Package Scanning Rule (VERY IMPORTANT 🔥)
+Spring scans: current package + sub-packages
+..............................................................................
+@Component  -> Generic Spring-managed bean.
+Class does not belong specifically to: service layer, DAO layer, controller layer
+Purpose
+Utility classes, Helper classes, Generic beans
+
+@Service -> to have business logic layer
+purpose : readability, maintainability, architecture clarity
+
+@Repository Represents: Persistence/DAO layer
+Automatically performs:Exception Translation, Converts DB exceptions into: DataAccessException
+Converts: SQLException into Spring exception hierarchy.
+..............................................................................
+@RestController - used to represent rest APIs
+Combination of @Controller + @ResponseBody
+Purpose
+Automatically converts:
+Java object  → JSON/XML response
+using:  Jackson ObjectMapper
+..............................................................................
+@Controller vs @RestController
+Feature	      @Controller	@RestController
+Returns	        View/Page	JSON/XML
+Used in	          MVC    	REST APIs
+Needs @ResponseBody	Yes	     No
+
+..............................................................................
+@Autowired
+✅ What it is
+Used for: Dependency Injection (DI) Spring automatically injects required bean from IOC container.
+Internal Working
+Spring: scans bean -> finds matching type -> injects dependency
+
+@Value
+Injects values from: application.properties, application.yml, environment variables
+
+@Configuration
+Marks class as Spring configuration class. Equivalent to XML configuration.
+
+@Bean
+Manually creates and registers bean into IOC container.
+
+Used when:
+source code unavailable, third-party library class, custom object creation logic needed
+
+@Transactional
+Used for: Transaction management
+Ensures: commit, rollback, ACID behavior
+
+@Qualifier & @Primary
+Both are used to resolve: Multiple bean ambiguity, when multiple beans of same type exist in IOC container.
+
+@Qualifier
+Used to explicitly specify: Which bean to inject   @Qualifier("phonePeService")
+Internal Working
+Spring: Finds all beans of type, Matches qualifier name, Injects exact bean
+
+@Primary
+Marks one bean as: Default bean when multiple beans exist.
+Internal Working
+If multiple beans: Spring checks @Primary, Chooses primary bean, Injects it
+
+If multiple bean will find of same type it will throw Spring: NoUniqueBeanDefinitionException
+
+What is @Lazy?
+@Lazy tells Spring:
+Do not create bean during application startup.Create it only when first needed.
+
+This is called: Lazy Initialization
+By default Spring uses: Eager Initialization - all singleton beans created during startup
+
+Internal Working
+Spring internally creates: Proxy object, instead of actual bean. When first method invoked:
+proxy initializes real bean, bean stored in IOC container
+
+With @Lazy
+Application Start
+   ↓
+Proxy Creation
+   ↓
+Actual Bean Created On Demand
+
+Why use @Lazy?
+✅ Reduce startup time
+Heavy beans created only when required.
+
+Avoid unnecessary initialization
+Useful for:
+external clients
+expensive resources
+large caches
+
+Break circular dependency (sometimes)
+A → B → A
+can sometimes be resolved using lazy injection.
+
+Real-world usage
+Used for:
+Kafka clients
+DB-heavy services
+ML models
+large cache loaders
+expensive API clients
+
+Global Lazy Initialization In: spring.main.lazy-initialization=true
+
+@Scope
+Lifecycle and visibility of a Spring bean
+
+It controls:
+how many bean objects are created
+how long bean lives
+where bean is shared
+By default Spring beans are: Singleton, only one object per IOC container.
+
+| Scope       | Meaning                     |
+| ----------- | --------------------------- |
+| singleton   | One bean per container(Default) |
+| prototype   | New bean every request      |
+| request     | One bean per HTTP request   |
+| session     | One bean per HTTP session   |
+| application | One bean per ServletContext |
+| websocket   | One bean per websocket      |
+
+Prototype Scope
+New object created every time bean requested.  @Scope("prototype")
+context.getBean(Employee.class);   -> Every call creates new object.
+
+Request Scope
+One bean per HTTP request.    @RequestScope  or @Scope(value = "request")
+Usage  request-specific data, request tracking
+
+Session Scope
+One bean per user session.    @SessionScope  or @Scope(value = "session")
+usage logged-in user data or shopping cart
+
+Application Scope
+One bean per: ServletContext, shared across whole web application.
+
+WebSocket Scope
+One bean instance per WebSocket session
+Meaning:
+each connected WebSocket client gets its own bean object
+bean lives until WebSocket connection closes
+Used in: WebSocket applications  @Scope("websocket")  or @WebSocketScope
+
+@Scope defines the lifecycle and visibility of a Spring bean. The default scope is singleton, where a single bean instance is shared across the IOC container. Other scopes such as prototype, request, and session are used based on object lifecycle requirements. Scope selection is important for memory management, thread safety, and request isolation in enterprise applications.
+..............................................................................
+Postconstruct and predestroy  - @PostConstruct and @PreDestroy
+
+Method executed: after bean creation and dependency injection
+Why used initialization logic, cache loading, DB setup
+
+@PostConstruct
+    public void init() {
+        System.out.println("Bean initialized");
+    }
+
+@PreDestroy
+Method executed:before bean destruction
+Why used cleanup activity, close connection, release resources
+@PreDestroy
+    public void destroy() {
+        System.out.println("Cleanup done");
+    }
+..............................................................................
+IOC
+Spring container controls: object creation, lifecycle, dependency management
+Instead of: new EmployeeService(), Spring creates object automatically.
+
+DI
+Dependencies injected by Spring container.
+
+@Service
+public class EmployeeService {
+
+    @Autowired
+    private EmployeeRepo repo;
+}
+
+Why IOC/DI important?
+loose coupling
+easier testing
+maintainability
+scalability
+
+Types of DI
+Type	                  Example
+Constructor Injection	  Recommended
+Setter Injection	      Optional dependency
+Field Injection	          Less preferred
+
+..............................................................................
+ApplicationContext and BeanFactory
+
+What is BeanFactory?
+BeanFactory is the: Basic IOC container provided by Spring.
+It is responsible for: bean creation and dependency injection and bean lifecycle management
+
+What is ApplicationContext?
+ApplicationContext is: Advanced version of BeanFactory It extends BeanFactory and provides enterprise-level features.
+
+| Feature              | BeanFactory     | ApplicationContext |
+| -------------------- | --------------- | ------------------ |
+| IOC container        | ✅ Yes           | ✅ Yes              |
+| Bean loading         | Lazy by default | Eager by default   |
+| Enterprise features  | Limited         | Advanced           |
+| Event handling       | ❌ No            | ✅ Yes              |
+| AOP support          | Basic           | Full               |
+| Internationalization | ❌ No            | ✅ Yes              |
+| Annotation support   | Limited         | Full               |
+| Recommended today    | ❌ Rarely used   | ✅ Mostly used      |
+
+BeanFactory Creates bean only when: getBean() called. 👉 Lazy Initialization.
+ApplicationContext Creates singleton beans during startup. 👉 Eager Initialization.
+
+BeanFactory factory =  new XmlBeanFactory(resource);
+ApplicationContext context = new ClassPathXmlApplicationContext("config.xml");
+
+Why ApplicationContext preferred?
+Because it provides:
+AOP supports
+Internationalization supports
+auto bean post processors
+annotation processing
+transaction support
+event publishing
+easier enterprise integration
+
+Common ApplicationContext Implementations
+| Implementation                     | Usage       |
+| ---------------------------------- | ----------- |
+| ClassPathXmlApplicationContext     | XML config  |
+| AnnotationConfigApplicationContext | Java config |
+| WebApplicationContext              | Web apps    |
+
+Spring Boot Internal Usage SpringApplication.run() internally creates: ApplicationContext
+
+BeanFactory is the basic Spring IOC container that provides dependency injection with lazy bean initialization. ApplicationContext extends BeanFactory and provides additional enterprise features such as eager singleton initialization, event handling, AOP integration, annotation support, and internationalization. Modern Spring Boot applications primarily use ApplicationContext internally
+..............................................................................
+Session
+Session is a server-side mechanism used to maintain user-specific state across multiple HTTP requests because HTTP is stateless by nature. The server generates a unique session ID, usually stored in a JSESSIONID cookie, which helps identify the same client across requests. Sessions are commonly used for authentication, shopping carts, and user personalization.”
+
+Session helps server remember:
+logged-in user
+cart data
+user preferences
+authentication info
+
+Why Session is needed
+Without session:
+user must login every request
+cart data lost
+personalization impossible
+
+Session ID Storage  Usually stored in:  Cookie (JSESSIONID)
+
+Difference between Requestparam and Pathvariable
+..............................................................................
+Distributed Session Handling Used in microservices with:
+Redis
+Hazelcast
+Spring Session
+..............................................................................
+Session vs Cookie
+Cookies are client-side storage mechanisms used to store small pieces of data in the browser, whereas sessions are server-side mechanisms used to maintain user state across multiple HTTP requests. Sessions are generally more secure because only the session ID is shared with the client, while cookies can be viewed or modified by the browser. In modern distributed systems, stateless token-based authentication is often preferred over traditional session management
+
+Cookie is: Client-side storage, stored inside browser.
+Used to store: small user information, session ID, preferences
+
+Session is: Server-side storage used to maintain user state across requests.
+
+| Feature        | Cookie          | Session              |
+| -------------- | --------------- | -------------------- |
+| Stored in      | Browser         | Server               |
+| Size           | Small (~4KB)    | Larger               |
+| Security       | Less secure     | More secure          |
+| Lifetime       | Configurable    | Until timeout/logout |
+| Server memory  | Not used        | Used                 |
+| Sensitive data | Not recommended | Safer                |
+
+internal Flow
+Session internally often uses Cookie
+Server creates Session
+      ↓
+Generates Session ID
+      ↓
+Stores Session ID in Cookie
+      ↓
+Browser sends Cookie in every request
+      ↓
+Server identifies session
+
+Cookie Example
+Set-Cookie: username=madhu Stored in browser.
+
+Session Example
+session.setAttribute("user", "Madhu"); Stored on server memory.
+
+Security Difference
+✅ Cookie Data visible/modifiable by client.
+Risk: tampering, theft, XSS attacks
+
+Session
+Data stored on server.
+Only session ID shared with client. More secure.
+..............................................................................
+Session vs JWT
+Session-based authentication is a stateful mechanism where the server stores user session data and the client sends only a session ID. JWT is a stateless authentication mechanism where the token itself contains authenticated user information and is validated using digital signatures. Sessions are simpler for logout and centralized control, while JWT provides better scalability and is widely used in microservices and REST APIs.
+
+What is JWT?
+JWT sta nds for:JSON Web Token
+It is:
+Stateless authentication mechanism
+where token itself contains: user info, roles, expiry, signature
+
+JWT Flow
+Login
+  ↓
+Server validates user
+  ↓
+JWT token generated
+  ↓
+Client stores token
+  ↓
+Client sends token every request
+  ↓
+Server validates token signature
+
+| Feature         | Session         | JWT               |
+| --------------- | --------------- | ----------------- |
+| Nature          | Stateful        | Stateless         |
+| Storage         | Server          | Client            |
+| Scalability     | Difficult       | Easy              |
+| Server memory   | Required        | Not required      |
+| Performance     | DB/cache lookup | Faster validation |
+| Logout handling | Easy            | Harder            |
+| Microservices   | Less preferred  | Highly preferred  |
+
+..............................................................................
+Difference between Requestparam and Pathvariable
+
+Requestparam
+Used to read: query parameters from URL.
+Ex - /users?id=101
+
+@GetMapping("/users")
+public String getUser(
+        @RequestParam int id) {
+
+    return "User Id : " + id;
+}
+
+Use Cases
+filtering
+pagination
+sorting
+optional values
+/products?page=1&size=10
+
+PathVariable
+Used to read: dynamic values from URI path
+Ex: /users/101
+
+@GetMapping("/users/{id}")
+public String getUser(
+        @PathVariable int id) {
+
+    return "User Id : " + id;
+}
+
+Use Cases
+resource identification
+REST APIs
+
+| Feature          | `@RequestParam`  | `@PathVariable`   |
+| ---------------- | ---------------- | ----------------- |
+| Comes from       | Query parameter  | URI path          |
+| URL format       | `/user?id=1`     | `/user/1`         |
+| Mostly used for  | Filtering/search | Resource ID       |
+| Optional support | Yes              | Usually mandatory |
+| REST readability | Less             | Better            |
+
+Optional Parameter Example   @RequestParam(required = false)
+
+Multiple Path Variables
+@GetMapping("/users/{id}/orders/{orderId}")
+public String getOrder(
+    @PathVariable int id,
+    @PathVariable int orderId) {
+
+    return "Order";
+}
+
+When to use @RequestParam
+Use for: optional values, filtering, pagination, sorting
+
+@RequestParam is used to fetch query parameters from the URL and is mainly used for filtering, pagination, or optional values, whereas @PathVariable is used to fetch dynamic values directly from the URI path and is typically used for identifying REST resources
+
+..............................................................................
+changing default server
+By default, Spring Boot runs on: 8080
+
+Using application.properties
+server.port=9090
+
+Using application.yml
+server:
+  port: 9090
+
+Using Command Line
+java -jar app.jar --server.port=9091
+
+Using VM Argument
+-Dserver.port=9092
+
+Programmatically
+@SpringBootApplication
+public class App {
+
+    public static void main(String[] args) {
+
+        SpringApplication app =
+            new SpringApplication(App.class);
+
+        Map<String, Object> map = new HashMap<>();
+
+        map.put("server.port", "9095");
+
+        app.setDefaultProperties(map);
+
+        app.run(args);
+    }
+}
+
+Random Port
+server.port=0
+👉 JVM assigns random available port.
+
+Spring Boot runs on port 8080 by default. We can change the default server port using application.properties, YAML configuration, command-line arguments, VM options, or programmatically. This is commonly done to avoid port conflicts and support multiple environments or applications
+
+Why change the server port?
+Possible reasons:
+Port conflict
+Multiple applications running
+Environment-specific configuration
+Security/network requirements
+
+
+..............................................................................
+How to change default server
+Default server is tomcat
+to change server exclude Tomcat server from spring-boot-starter-web and add jetty server
+
+implementation('org.springframework.boot:spring-boot-starter-web') {
+    exclude group: 'org.springframework.boot',
+            module: 'spring-boot-starter-tomcat'
+}
+implementation 'org.springframework.boot:spring-boot-starter-jetty'
+
+..............................................................................
+Profiling
+Profiles in Spring Boot are used to: load environment-specific configurations
+for different environments like: dev, qa, uat, prod
+
+Why Profiles Needed?
+Different environments require different:
+DB URLs
+credentials
+logging levels
+server configs
+external APIs
+
+Scenario like:
+| Environment | Database      |
+| ----------- | ------------- |
+| Dev         | MySQL Local   |
+| QA          | QA DB         |
+| Prod        | Production DB |
+
+@Profile("dev")
+application.properties   -> spring.profiles.active=dev
+
+Spring Profiles are used to manage environment-specific configurations and beans for environments like dev, QA, and production. Using @Profile and profile-specific property files helps maintain clean, scalable, and environment-isolated configurations in enterprise applications
+...........................................................................................

@@ -1,0 +1,13 @@
+Category	    Suggested Topics
+Core Java	    Collections, Streams, Multithreading (Executor, thread pool), JVM, Future vs completable future,
+Spring Boot	    Annotations,  Profiles, Security, JPA, Bean lifecycle, Exception handling, Advice, Actuators
+API Design	    RESTFul best practices, API design patterns, OWASP 10
+Microservices	    SAGA, logging, tracing, consistency across services, Observability
+Messaging	    Kafka, Groups, Offset, Partitions, Replication
+Database	    SQL, Indexing, Transactions, ACID, Performance, Procedures, Views, NoSQL
+Design Pattern	    Creational Design pattern ( Singleton, Factory, Adapter)
+Coding Principles   Sonar, SOLID, KISS , YAGNI, Checkstyle
+Cloud	            PCF Basics
+Testing	            JUnit, Mockito, Integration Testing
+Coding questions    Balanced Parenthisis, Outbut based on JAVA 8 features i.e. streams, interfaces
+System Design	    Caching (Local, distributed level, JPA caching), CAP

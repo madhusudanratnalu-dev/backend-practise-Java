@@ -1,0 +1,61 @@
+1. How to create a immutable class in java?
+Ans: An immutable class is a class which object state can't be changes after creation of it.
+Once created -> no modification allowed -> thread safe
+
+What problem happens without immutability
+Data inconsistency in multithreading
+Bugs due to shared mutable state
+Security issues (data tampering)
+
+Why immutability?
+Thread safety without synchronization
+Safe caching (hashCode, map keys)
+Security (no accidental modification)
+Predictable behavior in systems
+
+Rules to create immutable class
+Rule-1  Make the class final
+Rule-2  Make all of it's fields as "private final"
+Rule-3  Make methods as final
+Rule-4  No setter methods, Only getter methods
+Rule-5  Initialize via constructor
+Rule-6  Handle mutable objects carefully, If field is mutable (like Date, List)
+
+-------------------------------------------------------------------------------------------------------------
+2. How many ways to create a object?
+Object is a instance of a class.
+There are 5 standard ways to create an object.
+  1.Using new Keyword - new Test();
+  2.Using Reflection APi
+     Class<?> clazz = Class.forName("A");
+     A obj = (A) clazz.getDeclaredConstructors().newInstance();
+  3.Using clone method
+    class A implements Clonable{
+    protected Object clone() throwa CloneNotSUpportedException { return super.clone(); }}
+    A obj1 = new A();
+    A obj2 = (A) obj1.clone();
+  4. Using Serializable/Deserializable
+    ObjectInputStream ois = new ObjectInputStream(new FileInputStream("file"));
+    A obj = (A) ois.readObject();
+  5. Using Factory Method
+    A obj = A.getInstance();
+-------------------------------------------------------------------------------------------------------------
+3.
+
+
+
+-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------

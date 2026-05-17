@@ -1,0 +1,248 @@
+❓What is Exception ?
+✅ An exception is a runtime abnormal condition that interrupts normal program execution
+
+____________________________________________________________________________________________
+❓How do you design a custom exception hierarchy for a large-scale microservices project?
+✅
+
+____________________________________________________________________________________________
+❓what is exception handling and how many way we can handle a exception?
+✅Exception handling is a mechanism to handle runtime errors/abnormal conditions and maintain the normal flow of the application
+In two ways we can handle an exception
+try-catch -	Handle exception immediately
+throws	- Delegate exception handling to caller
+Enterprise applications also use global exception handling and try-with-resources for cleaner management.
+____________________________________________________________________________________________
+❓Global Exception Handling in Spring Boot
+✅Global Exception Handling is a centralized mechanism to handle exceptions across the entire application instead of writing try-catch in every controller/service.
+@ControllerAdvice
+@RestControllerAdvice
+
+❓Why it is needed
+Avoid repetitive try-catch blocks
+Consistent error response format
+Clean controller code
+Centralized logging & handling
+
+❓How it works internally
+Exception occurs in Controller / Service
+Spring checks for matching handler in @ControllerAdvice
+If found → executes handler method
+Returns response to client
+
+public class UserNotFoundException extends RuntimeException {
+    public UserNotFoundException(String msg) {
+        super(msg);
+    }
+}
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<String> handleUserNotFound(UserNotFoundException ex) {
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
+    }
+}
+
+@GetMapping("/user/{id}")
+public String getUser(@PathVariable int id) {
+    throw new UserNotFoundException("User not found");
+}
+____________________________________________________________________________________________
+
+❓How to Handle multiple exceptions?
+✅ @ExceptionHandler({NullPointerException.class, IllegalArgumentException.class})
+ public ResponseEntity<String> handle(RuntimeException ex) {
+     return ResponseEntity.badRequest().body(ex.getMessage());
+ }
+
+____________________________________________________________________________________________
+
+❓How To handle all exceptions ?
+✅@RestControllerAdvice
+public class GlobalHandler {
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleAll(Exception ex) {
+
+        ErrorResponse error = new ErrorResponse();
+        error.setMessage(ex.getMessage());
+        error.setStatus(500);
+        error.setTimestamp(System.currentTimeMillis());
+
+        return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+}
+____________________________________________________________________________________________
+
+❓Explain Exception Hierarchy?
+✅ Throwable is the base/root class of all errors and exception.
+Throwable
+ ├── Error
+ └── Exception
+       ├── Checked Exception
+       │      ├── IOException
+       │      ├── SQLException
+       │      └── ClassNotFoundException
+       │
+       └── RuntimeException (Unchecked Exception)
+              ├── NullPointerException
+              ├── ArithmeticException
+              ├── ArrayIndexOutOfBoundsException
+              └── IllegalArgumentException
+____________________________________________________________________________________________
+❓As a Senior Engineer, when do you choose a Checked Exception over a Runtime Exception?
+As a senior engineer, I use checked exceptions when the caller can recover or take an alternate execution path, such as retrying file access or requesting valid input. I prefer runtime exceptions
+ for programming errors, invalid application states, or unrecoverable business failures where fail-fast behavior is more appropriate. In modern Spring Boot microservices, runtime exceptions are
+ generally preferred to reduce boilerplate and simplify transaction management.
+____________________________________________________________________________________________
+
+❓Runtime Exception (Unchecked)
+ 👉 I use runtime exceptions when the issue is:
+ programming bug
+ invalid state
+ unrecoverable business failure
+ and the caller usually cannot meaningfully recover immediately.
+
+ Examples:
+ NullPointerException
+ IllegalArgumentException
+ IllegalStateException
+ Scenario:
+
+ If required data is null or application state is invalid:
+ continuing execution is unsafe
+ fail fast is preferred
+____________________________________________________________________________________________
+❓what is checked exception give example?
+✅A checked exception is an exception verified by the compiler at compile time. Java forces the developer to either handle it using try-catch or declare it using throws. Checked exceptions
+ are typically used for recoverable scenarios such as file handling, database access, or network operations.”
+Exception - FileNotFoundException, SQLException,IOException , ClassNotFoundException
+____________________________________________________________________________________________
+❓what is un checked exception give example?
+✅Unchecked exceptions are runtime exceptions that are not checked by the compiler. They usually represent programming errors, invalid application states,
+ or unrecoverable conditions. Since handling is optional, they help reduce boilerplate code and are widely used in modern enterprise applications and Spring Boot microservices.
+All unchecked exceptions are subclasses of: RuntimeException
+Ex: ArithmeticException, NullPointerException, IllegalArgumentException, ClassCastException
+____________________________________________________________________________________________
+❓Difference between Error and Exception
+✅Error - Error represents a serious JVM/system-level problem that usually cannot be recovered
+Examples:  OutOfMemoryError, StackOverflowError, VirtualMachineError
+Exception - Exception represents an application-level problem that can usually be handled by the application.
+Examples: IOException, SQLException, NullPointerException
+____________________________________________________________________________________________
+❓Difference between throw vs throws
+✅throw is used to explicitly throw an exception object from a method or block, while throws is used in the method signature to declare that a method may throw one or more exceptions, delegating handling responsibility to the caller
+____________________________________________________________________________________________
+❓What is stack unwinding?
+✅ JVM removes method calls one by one until matching catch found.
+____________________________________________________________________________________________
+❓Difference between final, finally, and finalize in Java
+final is a keyword used to apply restrictions on variables, methods, and classes. finally is a block used in exception handling to execute cleanup code regardless of exception occurrence.
+finalize() is a GC-related cleanup method of the Object class, but it is deprecated due to unpredictability and performance concerns
+✅| Feature        | final                            | finally                 | finalize()         |
+ | -------------- | -------------------------------- | ----------------------- | ------------------ |
+ | Type           | Keyword                          | Block                   | Method             |
+ | Purpose        | Restriction                      | Cleanup                 | GC-related cleanup |
+ | Used with      | Variable, method, class          | try-catch               | Object class       |
+ | Main use       | Prevent modification/inheritance | Execute important code  | Cleanup before GC  |
+ | Execution      | Compile/runtime restriction      | Always executes usually | Called by GC       |
+ | Inheritance    | final method cannot override     | NA                      | Can override       |
+ | Current status | Active                           | Active                  | Deprecated         |
+
+finalize() was deprecated in: Java 9
+____________________________________________________________________________________________
+❓Why was finalize() deprecated?
+✅ finalize() was deprecated in Java 9 because it was unreliable, unpredictable, and caused performance and security issues. Modern Java applications prefer try-with-resources, AutoCloseable, and Cleaner API for deterministic resource management.
+____________________________________________________________________________________________
+❓How try-with-resources works internally ?
+✅Internally, try-with-resources is converted by the compiler into a try-catch-finally structure.
+The compiler generates automatic resource cleanup logic inside finally and invokes close() on resources implementing AutoCloseable.
+It also supports suppressed exceptions, ensuring the original exception is preserved if another exception occurs during resource closing
+
+Compiler internally converts:
+try (BufferedReader br = new BufferedReader(new FileReader("a.txt"))) {}
+
+into below code :
+BufferedReader br =
+        new BufferedReader(new FileReader("a.txt"));
+
+Throwable mainException = null;
+
+try {
+    System.out.println(br.readLine());
+} catch (Throwable t) {
+    mainException = t;
+    throw t;
+} finally {
+    if (br != null) {
+        if (mainException != null) {
+            try {
+                br.close();
+            } catch (Throwable closeException) {
+                mainException.addSuppressed(closeException);
+            }
+        } else {
+            br.close();
+        }
+    }
+}
+____________________________________________________________________________________________
+❓Why custom exception and how to create it?
+✅Custom exceptions are user-defined exceptions created to represent specific business or application failures more meaningfully. They improve readability,
+centralized handling, API response consistency, and debugging. We create them by extending Exception for checked exceptions or RuntimeException for unchecked exceptions,
+with RuntimeException being more common in modern Spring Boot microservices
+
+Checked Custom Exception:
+..........................
+throw new InsufficientBalanceException("Balance low");
+public class InsufficientBalanceException extends Exception {
+    public InsufficientBalanceException(String message) {
+        super(message);
+    }
+}
+
+
+UnChecked Custom Exception:
+..........................
+throw new InsufficientBalanceException("Balance low");
+public class InsufficientBalanceException extends RuntimeException {
+    public InsufficientBalanceException(String message) {
+        super(message);
+    }
+}
+
+Spring boot use case
+..........................
+@Service
+public class UserService {
+
+    public User getUser(int id) {
+
+        return repository.findById(id)
+            .orElseThrow(() ->
+                new UserNotFoundException("User not found"));
+    }
+}
+____________________________________________________________________________________________
+❓Difference between fail-fast and fail-safe?
+Fail-Fast means the system immediately throws an error and stops execution when a problem is detected,
+whereas Fail-Safe means the system continues execution safely even when modifications or failures occur, usually using backup or snapshot mechanisms
+____________________________________________________________________________________________
+❓where to use fail fast approach where to use fail-safe approach
+✅Fail-Fast used for Validation services, Payment systems, Security/authentication
+ Because wrong data must not continue.
+
+✅ Fail-Safe used for Recommendation systems, Notifications, Streaming systems
+ Because uptime is more important.
+____________________________________________________________________________________________
+Notes:
+1> Fail-Fast servers immediately stop processing and return error when failure occurs to maintain consistency, whereas Fail-Safe servers continue operating using fallback, retry, redundancy, or backup mechanisms to ensure high availability and fault tolerance.
+
+
+
+
+
+
+
